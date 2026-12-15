@@ -28,7 +28,7 @@ jobs:
         run: |
           echo "DATUM=$(date -u +%F)" >> "$GITHUB_ENV"
           npx sanity dataset export production backup.tar.gz --overwrite
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sanity-backup-${{ env.DATUM }}
           path: backup.tar.gz
