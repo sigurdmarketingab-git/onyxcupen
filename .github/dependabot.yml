@@ -1,0 +1,23 @@
+# Månatliga uppdateringar av beroenden (motsvarar plugin-uppdateringar i WordPress).
+# Säkerhetsuppdateringar skapas direkt när en sårbarhet publiceras,
+# oberoende av schemat, om "Dependabot security updates" är påslaget i GitHub.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      next-och-react:
+        patterns: ["next", "eslint-config-next", "react", "react-dom", "@types/react*"]
+      sanity:
+        patterns: ["sanity", "@sanity/*", "next-sanity"]
+      ovrigt:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
