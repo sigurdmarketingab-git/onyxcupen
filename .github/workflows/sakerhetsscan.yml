@@ -1,0 +1,24 @@
+# Daglig säkerhetsscanning av alla beroenden mot GitHubs sårbarhetsdatabas.
+# Misslyckas (och GitHub skickar mejl) om en kritisk sårbarhet hittas.
+# Kompletteras av Dependabot alerts, som också mejlar vid nya sårbarheter.
+name: Daglig säkerhetsscan
+
+on:
+  schedule:
+    - cron: "0 5 * * *" # 05:00 UTC varje dag
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scanna beroenden
+        run: npm audit --omit=dev --audit-level=critical
