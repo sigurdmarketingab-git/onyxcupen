@@ -1,0 +1,36 @@
+# Daglig backup av allt innehåll i Sanity (texter + bilder).
+# Kräver repo-secret SANITY_BACKUP_TOKEN (Sanity-token med läsrätt, "Viewer").
+# Backuperna sparas som artifacts i 30 dagar under fliken Actions i GitHub.
+name: Daglig backup av Sanity
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # 02:00 UTC varje natt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Exportera dataset
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_BACKUP_TOKEN }}
+        run: |
+          echo "DATUM=$(date -u +%F)" >> "$GITHUB_ENV"
+          npx sanity dataset export production backup.tar.gz --overwrite
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sanity-backup-${{ env.DATUM }}
+          path: backup.tar.gz
+          retention-days: 30
+          if-no-files-found: error
