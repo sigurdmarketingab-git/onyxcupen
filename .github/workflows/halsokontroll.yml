@@ -1,0 +1,42 @@
+# Månatlig hälsokontroll: Lighthouse (prestanda, tillgänglighet, SEO)
+# och kontroll av trasiga länkar på alla sidor i sitemap.
+# Rapporterna laddas ner under fliken Actions i GitHub.
+name: Månatlig hälsokontroll
+
+on:
+  schedule:
+    - cron: "0 6 1 * *" # den 1:a varje månad
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            https://onyxcupen.se/
+            https://onyxcupen.se/cupinfo
+            https://onyxcupen.se/boende
+            https://onyxcupen.se/for-besokare
+            https://onyxcupen.se/nyheter
+            https://onyxcupen.se/kontakt
+            https://onyxcupen.se/resultat
+          uploadArtifacts: true
+
+  lankar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Hämta alla sidor från sitemap
+        id: sidor
+        run: |
+          echo "lista=$(curl -fsS https://onyxcupen.se/sitemap.xml | grep -oE '<loc>[^<]+' | sed 's/<loc>//' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --max-retries 3 --accept '200..=299,403,429' ${{ steps.sidor.outputs.lista }}
+          fail: true
